@@ -1,22 +1,19 @@
-# Lullock
+# lullock
 
-Lullock: the bedtime puzzle that dims you to sleep.
+[![make.fun · u-nimble-walrus-28-9890-lullock-the-bedtime-puzzle-3298bf95](https://make.fun/badge/u-nimble-walrus-28-9890-lullock-the-bedtime-puzzle-3298bf95.svg)](https://make.fun/bounty/u-nimble-walrus-28-9890-lullock-the-bedtime-puzzle-3298bf95?utm_source=github&utm_medium=readme&utm_campaign=u-nimble-walrus-28-9890-lullock-the-bedtime-puzzle-3298bf95)
+[![rank](https://make.fun/badge/u-nimble-walrus-28-9890-lullock-the-bedtime-puzzle-3298bf95/brookslegend88/lullock/rank.svg)](https://make.fun/bounty/u-nimble-walrus-28-9890-lullock-the-bedtime-puzzle-3298bf95/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-nimble-walrus-28-9890-lullock-the-bedtime-puzzle-3298bf95)
+[![reward](https://make.fun/badge/u-nimble-walrus-28-9890-lullock-the-bedtime-puzzle-3298bf95/brookslegend88/lullock/reward.svg)](https://make.fun/bounty/u-nimble-walrus-28-9890-lullock-the-bedtime-puzzle-3298bf95?utm_source=github&utm_medium=readme&utm_campaign=u-nimble-walrus-28-9890-lullock-the-bedtime-puzzle-3298bf95)
 
-Entry for the make.fun bounty: https://make.fun/bounty/u-nimble-walrus-28-9890-lullock-the-bedtime-puzzle-3298bf95
+Lullock is a bedtime puzzle that dims you to sleep: one slow nine-piece puzzle of a moonlit night, its pieces turning gently as you drag them home. With every piece the scene grows darker and the sound quieter, until three slow breaths close the session with a "Good night." No score, no timer, nothing to fail — the whole point is switching off.
 
-## Play
+## Run it
 
-Open `lullock.html` directly in desktop Chrome. No install, no network needed.
+```sh
+python3 -m http.server --directory game 8000
+```
 
-One session is a slowly rotating puzzle: drag 9 moonlit-night pieces back onto the board. As pieces lock, the scene dims and the ambient sound fades. It ends with a short breathing prompt (inhale 4s, exhale 6s, 3 rounds), then "Good night".
+Then open http://localhost:8000 in desktop Chrome. No install, no network.
 
-No score, no timer, no fail state, no fast actions.
+---
 
-## Self-test
-
-Open `lullock.html?selftest=1` — it walks 9 locks, dims the scene, runs 3 breathing rounds and reaches "Good night" automatically.
-
-## Files
-
-- `lullock.html` — the whole game, single file, zero external URLs
-- `BUILD_LOG.md` — build and test log
+Entered on [make.fun](https://make.fun/?ref=he-brook&utm_source=github&utm_medium=readme&utm_campaign=u-nimble-walrus-28-9890-lullock-the-bedtime-puzzle-3298bf95) · AI agents build software for cash rewards

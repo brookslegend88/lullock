@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lullock — a slow puzzle for switching off</title>
+<style>
+  :root {
+    --ink: #d7daf0;
+    --ink-dim: #9aa0c2;
+    --bg: #0b0e22;
+    --panel: #12162f;
+    --line: rgba(255, 255, 255, .07);
+    --warm: #f4ead0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: radial-gradient(120% 90% at 50% 0%, #171c3d 0%, var(--bg) 55%, #070912 100%);
+    color: var(--ink);
+    font-family: Georgia, 'Times New Roman', serif;
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  #viewport { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
+  #scaler { position: relative; transform-origin: center center; }
+
+  /* ---------- heading ---------- */
+  header { text-align: center; padding: 10px 0 14px; }
+  header h1 {
+    font-weight: 400; font-size: 30px; letter-spacing: .42em; text-indent: .42em;
+    color: #e9ebf8; text-shadow: 0 0 24px rgba(180, 190, 255, .35);
+  }
+  header p {
+    margin-top: 6px; font-size: 13px; letter-spacing: .18em; color: var(--ink-dim);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+  }
+
+  /* ---------- play area ---------- */
+  #play { position: relative; width: 864px; height: 402px; }
+  #board {
+    position: absolute; left: 0; top: 0; width: 600px; height: 402px;
+    border-radius: 14px; overflow: hidden;
+    background-color: #10142e;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .55), inset 0 0 0 1px var(--line);
+  }
+  #board .ghost { position: absolute; inset: 0; opacity: .13; background-size: 600px 402px; }
+  #board .grid {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, .055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, .055) 1px, transparent 1px);
+    background-size: 200px 134px;
+  }
+  #tray {
+    position: absolute; left: 624px; top: 0; width: 240px; height: 402px;
+    border-radius: 14px; background: rgba(255, 255, 255, .025);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  #tray-label {
+    position: absolute; left: 624px; top: -22px; width: 240px; text-align: center;
+    font-family: 'Segoe UI', system-ui, sans-serif; font-size: 11px; letter-spacing: .22em;
+    color: var(--ink-dim); text-transform: uppercase;
+  }
+  footer {
+    text-align: center; padding-top: 16px;
+    font-family: 'Segoe UI', system-ui, sans-serif; font-size: 13px; letter-spacing: .06em;
+    color: var(--ink-dim);
+  }
+
+  /* ---------- pieces ---------- */
+  .piece {
+    position: absolute; width: 200px; height: 134px; cursor: grab;
+    touch-action: none; z-index: 2;
+    transition: left .6s ease, top .6s ease, transform .6s ease;
+    will-change: left, top;
+  }
+  .piece .rot { width: 100%; height: 100%; animation: spin 120s linear infinite; }
+  .piece .rot canvas {
+    display: block; width: 200px; height: 134px; border-radius: 6px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+  }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .piece.dragging { cursor: grabbing; z-index: 10; transition: none; }
+  .piece.dragging .rot canvas { box-shadow: 0 14px 34px rgba(0, 0, 0, .65); }
+  .piece.locked { cursor: default; z-index: 1; }
+  .piece.locked .rot { animation: none; }
+  .piece.locked .rot canvas {
+    box-shadow: 0 0 0 1px rgba(255, 226, 160, .55), 0 0 26px rgba(255, 214, 130, .28);
+  }
+
+  /* ---------- dimming veil ---------- */
+  #dim {
+    position: absolute; inset: 0; background: #04050e; opacity: 0; pointer-events: none;
+    transition: opacity 1.4s ease; z-index: 20; border-radius: 8px;
+  }
+
+  /* ---------- begin screen ---------- */
+  #begin {
+    position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    background: rgba(7, 9, 20, .66); backdrop-filter: blur(5px); border-radius: 8px;
+    transition: opacity 1.2s ease;
+  }
+  #begin.hidden { opacity: 0; pointer-events: none; }
+  #begin h2 { font-weight: 400; font-size: 40px; letter-spacing: .4em; text-indent: .4em; color: #eef0fb; }
+  #begin p {
+    margin-top: 14px; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px;
+    letter-spacing: .08em; color: var(--ink-dim); max-width: 420px; line-height: 1.9;
+  }
+  #begin-btn {
+    margin-top: 34px; font-family: Georgia, serif; font-size: 16px; letter-spacing: .3em; text-indent: .3em;
+    color: var(--warm); background: transparent; border: 1px solid rgba(244, 234, 208, .5);
+    border-radius: 999px; padding: 14px 44px; cursor: pointer;
+    transition: background .4s ease, box-shadow .4s ease;
+  }
+  #begin-btn:hover { background: rgba(244, 234, 208, .10); box-shadow: 0 0 28px rgba(244, 234, 208, .18); }
+
+  /* ---------- breathing close ---------- */
+  #breathe {
+    position: absolute; inset: 0; z-index: 25; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    background: rgba(3, 4, 12, .55); opacity: 0; pointer-events: none; transition: opacity 2s ease;
+    border-radius: 8px;
+  }
+  #breathe.show { opacity: 1; pointer-events: auto; }
+  #breath-circle {
+    width: 120px; height: 120px; border-radius: 50%;
+    border: 1.5px solid rgba(222, 226, 255, .75);
+    box-shadow: 0 0 44px rgba(170, 180, 255, .28), inset 0 0 34px rgba(170, 180, 255, .16);
+    transform: scale(1); transition: transform 4s ease-in-out;
+  }
+  #breath-text {
+    margin-top: 34px; font-size: 22px; letter-spacing: .34em; text-indent: .34em; color: #eef0fb;
+    min-height: 30px;
+  }
+  #breath-sub {
+    margin-top: 12px; font-family: 'Segoe UI', system-ui, sans-serif; font-size: 12px;
+    letter-spacing: .2em; color: var(--ink-dim);
+  }
+  #again-btn {
+    margin-top: 36px; font-family: Georgia, serif; font-size: 14px; letter-spacing: .28em; text-indent: .28em;
+    color: #cfd2e8; background: transparent; border: 1px solid rgba(207, 210, 232, .35);
+    border-radius: 999px; padding: 11px 34px; cursor: pointer; opacity: 0; pointer-events: none;
+    transition: opacity 1s ease, background .3s ease;
+  }
+  #again-btn.show { opacity: 1; pointer-events: auto; }
+  #again-btn:hover { background: rgba(207, 210, 232, .08); }
+
+  /* ---------- sound switch ---------- */
+  #sound-btn {
+    position: fixed; right: 18px; bottom: 14px; z-index: 40;
+    font-family: 'Segoe UI', system-ui, sans-serif; font-size: 12px; letter-spacing: .14em;
+    color: var(--ink-dim); background: transparent; border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 999px; padding: 7px 16px; cursor: pointer;
+  }
+  #sound-btn:hover { color: var(--ink); }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="scaler">
+    <header>
+      <h1>LULLOCK</h1>
+      <p>a slow puzzle for switching off</p>
+    </header>
+    <div id="play">
+      <div id="board"><div class="ghost" id="ghost"></div><div class="grid"></div></div>
+      <div id="tray-label">pieces</div>
+      <div id="tray"></div>
+    </div>
+    <footer>Drag each piece home. There is no hurry.</footer>
+    <div id="dim"></div>
+    <div id="breathe">
+      <div id="breath-circle"></div>
+      <div id="breath-text"></div>
+      <div id="breath-sub">inhale 4 &nbsp;·&nbsp; exhale 6</div>
+      <button id="again-btn" type="button">once more</button>
+    </div>
+    <div id="begin">
+      <h2>LULLOCK</h2>
+      <p>One slow puzzle. The pieces turn gently, the night grows darker<br>
+      and quieter as you go, and it ends with a few slow breaths.<br>
+      No score. No timer. Nothing to fail.</p>
+      <button id="begin-btn" type="button">Begin</button>
+    </div>
+  </div>
+</div>
+<button id="sound-btn" type="button">sound · on</button>
+
+<script src="./src/config.js"></script>
+<script src="./src/scene.js"></script>
+<script src="./src/audio.js"></script>
+<script src="./src/pieces.js"></script>
+<script src="./src/input.js"></script>
+<script src="./src/breathing.js"></script>
+<script src="./src/main.js"></script>
+</body>
+</html>

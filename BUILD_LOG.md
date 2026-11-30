@@ -100,3 +100,31 @@ direction, or a more inventive rotation mechanic would likely rank this one lowe
 craft. If there is time for one more iteration, shaped jigsaw edges (tabs/blanks) or a
 more unusual scene would be the highest-value upgrade; the calm/dim/breathe spine does
 not need changes.
+
+## Restructure — competition game layout (2026-11-30, same day)
+
+The single-file game was rewritten into the layout the bounty requires
+(game/ + main.ts + screenshots/, per kit RULES.txt). The game was rewritten
+fresh, file by file with one clear job each, keeping the same behavior and
+look (same scene, timings, dim/audio curves, breathing close); no lines were
+copied verbatim from lullock.html, which has been removed from this dir.
+
+- game/index.html + game/src/{config,scene,audio,pieces,input,breathing,main}.js
+  — classic scripts (also opens from file://), zero network references.
+- main.ts — hand-in written for Lullock (copies game/ + screenshots/ to
+  /output, writes /output/dossier.json via buildDossier, caps per gate.json).
+- vendor/makefun-game.ts — copied unchanged from the kit starter (sha256
+  dc67187521b24025ff952f8c231485a6eb92d6d71d29edd2a08154ffb4376129).
+- LICENSE (MIT, SPDX line, Copyright (c) 2026 brookslegend88), README.md with
+  the three make.fun badges, .makefun/owner.json.
+- screenshots/ — 3 real Chrome renders (1280x720 JPEG): 1-start (bright,
+  unsolved), 2-mid (5 locked, dimmed), 3-breathing ("Good night.").
+
+Re-verified after the rewrite (Puppeteer + Chrome 157 via the sandbox
+launcher, file:// — the sandboxed browser has no loopback): ?selftest=1
+SELFTEST PASS; full real-mouse playthrough — wrong drop returns home
+(placed stays 0), all 9 drags lock (dim 0.061 → 0.55 in ninths), breathing
+3 × (4s + 6s) ends on "Good night.", once-more resets clean (0 placed,
+dim 0); zero console errors, zero failed/external requests. Two
+MAKEFUN_OUTPUT_DIR hand-in runs both exit 0; dossier.json byte-identical
+(makefun/dossier/v1, 3 images, text 38,019 bytes).
